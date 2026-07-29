@@ -2,6 +2,7 @@ import { useState } from "react";
 import Layout from "../components/layout/Layout";
 import ChatWindow from "../components/chat/ChatWindow";
 import MessageInput from "../components/chat/MessageInput";
+import { api } from "../services/api";
 
 export default function Home() {
   const [messages, setMessages] = useState([
@@ -27,36 +28,67 @@ export default function Home() {
 
   const [isTyping, setIsTyping] = useState(false);
 
-  const sendMessage = (text) => {
-    if (!text.trim() || isTyping) return;
+  const sendMessage = async (text) => {
+    const trimmedText = text.trim();
+
+    if (!trimmedText || isTyping) return;
 
     const userMessage = {
       id: Date.now(),
       sender: "user",
-      text,
+      text: trimmedText,
       createdAt: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((previousMessages) => [
+      ...previousMessages,
+      userMessage,
+    ]);
+
     setIsTyping(true);
 
-    setTimeout(() => {
+    try {
+      const { data } = await api.post("/chat", {
+        message: trimmedText,
+      });
+
       const jarvisMessage = {
         id: Date.now() + 1,
         sender: "jarvis",
-        text: `You said: "${text}"`,
+        text: data.reply,
         createdAt: new Date(),
       };
 
-      setMessages((prev) => [...prev, jarvisMessage]);
+      setMessages((previousMessages) => [
+        ...previousMessages,
+        jarvisMessage,
+      ]);
+    } catch (error) {
+      console.error("Chat error:", error);
+
+      const errorMessage = {
+        id: Date.now() + 1,
+        sender: "jarvis",
+        text: "Sorry Raj, I couldn't connect to my AI service. Please try again.",
+        createdAt: new Date(),
+      };
+
+      setMessages((previousMessages) => [
+        ...previousMessages,
+        errorMessage,
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   return (
     <Layout>
       <div className="flex h-full flex-col gap-4">
-        <ChatWindow messages={messages} isTyping={isTyping} />
+        <ChatWindow
+          messages={messages}
+          isTyping={isTyping}
+        />
 
         <MessageInput
           onSend={sendMessage}
