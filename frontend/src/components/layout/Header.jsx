@@ -1,26 +1,28 @@
 import { Bell, Circle } from "lucide-react";
 
 export default function Header() {
-  const currentDate = new Date();
 
-  const formattedDate = currentDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  const hour = new Date().getHours();
 
-  const formattedTime = currentDate.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+let greeting = "Good Evening";
+
+if (hour >= 5 && hour < 12) {
+  greeting = "Good Morning";
+} else if (hour >= 12 && hour < 17) {
+  greeting = "Good Afternoon";
+} else if (hour >= 17 && hour < 21) {
+  greeting = "Good Evening";
+} else {
+  greeting = "Good Night";
+}
 
   return (
     <header className="flex h-20 items-center justify-between border-b border-zinc-800 bg-zinc-950 px-6">
       {/* Greeting */}
       <div>
         <h2 className="text-xl font-semibold text-white">
-          Good Evening, Raj
-        </h2>
+  {greeting}, Raj
+</h2>
 
         <p className="mt-1 text-sm text-zinc-400">
           What would you like to work on today?
@@ -38,16 +40,6 @@ export default function Header() {
           <span className="text-sm text-zinc-300">
             Jarvis Online
           </span>
-        </div>
-
-        <div className="hidden text-right sm:block">
-          <p className="text-sm font-medium text-white">
-            {formattedTime}
-          </p>
-
-          <p className="text-xs text-zinc-400">
-            {formattedDate}
-          </p>
         </div>
 
         <button
